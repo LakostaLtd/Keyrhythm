@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17191f">
+
+    <title>Keyrhythm — Find your rhythm</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <main class="app">
+        <header class="header">
+            <a class="logo" href="#" aria-label="Keyrhythm">
+                <span class="logo-mark">K</span>
+                <span>Keyrhythm</span>
+            </a>
+
+            <div class="header-caption">Найди свой ритм.</div>
+        </header>
+
+        <section class="workspace">
+            <div class="session-info">
+                <div class="session-label">
+                    <span class="status-dot"></span>
+                    <span>Тренировка</span>
+                </div>
+
+                <div class="session-options">
+                    <label class="exercise-select-label" for="exerciseSelect">Упражнение</label>
+                    <select id="exerciseSelect" class="exercise-select">
+                        <optgroup label="Начальный уровень">
+                            <option value="morning">Спокойное утро</option>
+                            <option value="walk">Прогулка</option>
+                        </optgroup>
+                        <optgroup label="Средний уровень">
+                            <option value="practice">Сила привычки</option>
+                            <option value="city">Жизнь города</option>
+                        </optgroup>
+                        <optgroup label="Продвинутый уровень">
+                            <option value="technology">Мир технологий</option>
+                            <option value="attention">Внимание к деталям</option>
+                        </optgroup>
+                    </select>
+
+                    <label class="case-setting">
+                        <input type="checkbox" id="caseSensitive">
+                        <span>Учитывать регистр</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Live-панель результатов: всегда наверху -->
+            <section class="live-panel" id="livePanel" aria-live="polite">
+                <div class="live-grid">
+                    <div class="live-item">
+                        <span class="live-label">Скорость</span>
+                        <strong class="live-value" id="liveSpeed">0</strong>
+                        <span class="live-unit">симв./мин</span>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Точность</span>
+                        <strong class="live-value" id="liveAccuracy">-</strong>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Время</span>
+                        <strong class="live-value" id="liveTime">00:00</strong>
+                    </div>
+                    <div class="live-item">
+                        <span class="live-label">Ошибки</span>
+                        <strong class="live-value" id="liveErrors">0</strong>
+                    </div>
+                </div>
+
+                <div class="live-record-badge" id="liveRecordBadge" hidden>
+                    Новый рекорд
+                </div>
+            </section>
+
+            <section class="library-tools" aria-label="Управление библиотекой текстов">
+                <div class="library-actions">
+                    <button type="button" id="addTextButton" class="button button-secondary">Добавить TXT</button>
+                    <button type="button" id="deleteTextButton" class="button button-danger" hidden>Удалить свой текст</button>
+                    <input type="file" id="textFileInput" accept=".txt,text/plain" multiple hidden>
+                </div>
+                <p class="library-message" id="libraryMessage" role="status" aria-live="polite">
+                    Свои тексты можно добавить из TXT-файлов.
+                </p>
+            </section>
+
+            <div class="text-panel">
+                <div class="text-panel-header">
+
+                    <div class="text-panel-tools">
+                        <span class="text-level" id="textLevel">Начальный уровень</span>
+
+                        <div class="font-controls">
+                            <button type="button" id="decreaseFontSize" aria-label="Уменьшить размер текста">A−</button>
+                            <span id="fontSizeValue">17 px</span>
+                            <button type="button" id="increaseFontSize" aria-label="Увеличить размер текста">A+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise-text" id="exerciseText" tabindex="-1">
+                    Выберите упражнение и нажмите «Начать».
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="startButton" class="button button-primary">Начать</button>
+                <button id="resetButton" class="button button-secondary">Сбросить</button>
+                <button id="historyButton" class="button button-secondary">История</button>
+                <button id="chartButton" class="button button-secondary">График</button>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>KEYRHYTHM</span>
+            <span>Тренируйся в своём ритме</span>
+        </footer>
+    </main>
+
+    <!-- Модальное окно истории -->
+    <dialog class="history-dialog" id="historyDialog" aria-labelledby="historyDialogTitle">
+        
+        <div class="history-dialog-header">
+            <h2 class="history-dialog-title" id="historyDialogTitle">История тренировок</h2>
+            <button type="button" class="history-dialog-close" id="closeHistoryButton" aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="history-filter">
+          <label class="history-filter-label" for="historyFilter">Упражнение</label>
+          <select id="historyFilter" class="exercise-select history-filter-select">
+              <option value="all">Все упражнения</option>
+          </select>
+        </div>
+
+        <p class="history-dialog-empty" id="historyEmpty" hidden>
+            Пока нет завершённых тренировок. Начните первую — и она появится здесь.
+        </p>
+
+        <ol class="history-list" id="historyList"></ol>
+
+        <div class="history-dialog-footer">
+            <button type="button" id="clearHistoryButton" class="button button-danger">Очистить историю</button>
+            <button type="button" class="button button-secondary" id="closeHistoryFooterButton">Закрыть</button>
+        </div>
+    </dialog>
+
+<dialog class="chart-dialog" id="chartDialog" aria-labelledby="chartDialogTitle">
+    <div class="chart-dialog-header">
+        <h2 class="chart-dialog-title" id="chartDialogTitle">График прогресса</h2>
+        <button type="button" class="history-dialog-close" id="closeChartButton" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="chart-periods" role="tablist" aria-label="Период">
+        <button type="button" class="chart-period" data-period="day" role="tab" aria-selected="true">День</button>
+        <button type="button" class="chart-period" data-period="10days" role="tab" aria-selected="false">10 дней</button>
+        <button type="button" class="chart-period" data-period="month" role="tab" aria-selected="false">Месяц</button>
+        <button type="button" class="chart-period" data-period="year" role="tab" aria-selected="false">Год</button>
+    </div>
+
+    <div class="chart-legend">
+        <span class="chart-legend-item">
+            <span class="chart-legend-dot chart-legend-dot--speed"></span>
+            Скорость, симв./мин
+        </span>
+        <span class="chart-legend-item">
+            <span class="chart-legend-dot chart-legend-dot--accuracy"></span>
+            Точность, %
+        </span>
+    </div>
+
+    <div class="chart-wrap" id="chartWrap">
+        <p class="chart-empty" id="chartEmpty" hidden>
+            За выбранный период нет тренировок. Пройдите упражнение — и точка появится на графике.
+        </p>
+
+        <svg class="chart-svg" id="chartSvg" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-label="График скорости и точности"></svg>
+
+        <div class="chart-tooltip" id="chartTooltip" hidden></div>
+    </div>
+
+    <div class="chart-dialog-footer">
+        <button type="button" class="button button-secondary" id="closeChartFooterButton">Закрыть</button>
+    </div>
+</dialog>
+
+</body>
+</html>
